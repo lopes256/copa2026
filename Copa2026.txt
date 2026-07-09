@@ -1,0 +1,50 @@
+Opção 1: Docker Compose (tudo empacotado)
+# Constrói tudo e sobe PostgreSQL + Backend
+docker compose up -d --build
+O frontend compilado é servido pelo backend na porta 80. Acesse http://localhost.
+
+------------------------------------------------------------------------------------------------
+Opção 2: Sem Docker (com PM2)
+# 1. Buildar frontend + backend
+npm run build
+cd backend && npx tsc
+
+# 2. Instalar PM2 globalmente
+npm install -g pm2
+
+# 3. Iniciar
+pm2 start ecosystem.config.cjs
+
+# 4. (Opcional) Salvar para restart automático
+pm2 save
+pm2 startup
+Acesse via http://localhost:3001.
+
+------------------------------------------------------------------------------------------------
+Opção 3: Manual (sem PM2)
+# 1. Buildar
+npm run build
+cd backend && npx tsc
+
+# 2. Iniciar servidor
+NODE_ENV=production node --experimental-specifier-resolution=node backend/dist/server.js
+Em todos os casos, o PostgreSQL 14 precisa estar rodando. Se não usar Docker para o banco, certifique-se de que ele está instalado e rodando com o database copa2026 criado, e então popule os dados:
+cd backend && npm run seed
+
+
+
+------------------------------------------------------------------------------------------------
+como rodar os seeds?
++ Thought: 333ms
+→Read .
+✱Glob "**/*seed*" in . (3 matches)
+✱Glob "**/package.json" in . (100 matches)
++ Thought: 308ms
+→Read backend/src/seed.ts
+→Read backend/package.json
++ Thought: 208ms
+npm run seed --prefix backend
+Ou, dentro da pasta backend: npm run seed
+
+
+

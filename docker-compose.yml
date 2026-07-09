@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: copa2026-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: copa2026
+      POSTGRES_USER: copa2026
+      POSTGRES_PASSWORD: copa2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - /home/jlopes/tgn/dados/postgresql/copa2026/:/var/lib/postgresql/data
+      - ./backend/src/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copa2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: copa2026-backend
+    restart: unless-stopped
+    ports:
+      - "80:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: copa2026
+      DB_USER: copa2026
+      DB_PASSWORD: copa2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
